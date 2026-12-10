@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOXINGMMA — Fight Night</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Main menu -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <h1 class="logo">BOXING<span>MMA</span></h1>
+      <p class="tagline">Fight Night · Meshy AI Roster · 3 Rounds × 60 s</p>
+
+      <h2 class="section-title">Choose your fighter</h2>
+      <div id="roster" class="roster"></div>
+
+      <h2 class="section-title">Choose your arena</h2>
+      <div id="arenas" class="arena-row"></div>
+
+      <h2 class="section-title">CPU difficulty</h2>
+      <div id="difficulty" class="diff-row"></div>
+
+      <button id="fight-btn" class="fight-btn" disabled>PICK A FIGHTER</button>
+      <p class="hint">
+        WASD move · SHIFT run · hold B to block · J jab · K cross · U hook · I uppercut · L/H body ·
+        MMA: O kick · P flying kick · E elbow · N knee · V low kick · G takedown ·
+        Clinch: J punch · N knee · G trip · WASD push off ·
+        Ground: J pound · K pass · S submit — mash SPACE to escape · Downed: mash to beat the count
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading" class="screen hidden">
+    <div class="load-inner">
+      <div class="load-title" id="load-label">Preparing the fight…</div>
+      <div class="bar"><div class="fill" id="load-fill"></div></div>
+      <div class="load-pct" id="load-pct">0%</div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hp-wrap left">
+      <div class="hp-name" id="hp-name-l">PLAYER</div>
+      <div class="hp-bar"><div class="hp-fill p1" id="hp-fill-l"></div></div>
+      <div class="st-bar"><div class="st-fill" id="st-fill-l"></div></div>
+    </div>
+    <div id="clock"><div id="timer">60</div><div id="round-label">R1/3</div></div>
+    <div class="hp-wrap right">
+      <div class="hp-name" id="hp-name-r">CPU</div>
+      <div class="hp-bar"><div class="hp-fill p2" id="hp-fill-r"></div></div>
+      <div class="st-bar"><div class="st-fill" id="st-fill-r"></div></div>
+    </div>
+    <div id="announce"></div>
+    <div id="combo-toast"></div>
+    <div id="controls-hint">WASD move · B block · strikes · C camera</div>
+  </div>
+
+  <!-- Result screen -->
+  <div id="result" class="screen hidden">
+    <div class="result-inner">
+      <div class="ko-text" id="ko-text">K.O.</div>
+      <div class="winner-text" id="winner-text"></div>
+      <div id="scorecards"></div>
+      <div class="result-btns">
+        <button id="rematch-btn" class="fight-btn small">REMATCH</button>
+        <button id="menu-btn" class="fight-btn small ghost">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vignette"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

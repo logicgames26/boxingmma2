@@ -1,0 +1,10 @@
+# large binaries live in Drive; repopulate with scripts/download-assets.sh
+public/assets/
+# three.js runtime is vendored by scripts/setup-vendor.sh
+vendor/
+node_modules/
+package-lock.json
+.assets-tmp/
+*.log
+.DS_Store
+*.orig

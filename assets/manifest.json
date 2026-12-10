@@ -1,0 +1,175 @@
+{
+  "generated": "2026-12-09",
+  "source": {
+    "platform": "Google Drive",
+    "folder": "boxingmma",
+    "folderId": "1jQrWJejUcwDdmFpOUM4SC9UKj2HDOUxn",
+    "note": "Updated 2026-12-09: assets re-pulled from the refreshed \"boxingmma\" Drive folder (the old \"art game\" folder was replaced). Gritty Vintage Ring swapped to the newer generate version. Every model optimized with gltf-transform (weld + simplify 15-30% + 2048px webp textures): 868 MB -> 65 MB. GitHub target logicgames26/boxingmma unreachable (404), build kept local.",
+    "generator": "Meshy AI (image/text-to-3D, rig + merged animations)"
+  },
+  "fighters": [
+    {
+      "id": "blue_lightning",
+      "name": "Blue Lightning",
+      "style": "Boxer",
+      "special": "Punch_Combo_1",
+      "file": "assets/fighters/blue_lightning_boxer.glb",
+      "size": 1092136,
+      "animations": [
+        "Running",
+        "Walking",
+        "Punch_Combo_1"
+      ]
+    },
+    {
+      "id": "veteran",
+      "name": "Veteran Boxer",
+      "style": "Boxer",
+      "special": "Left_Hook_from_Guard",
+      "file": "assets/fighters/veteran_boxer.glb",
+      "size": 2532128,
+      "animations": [
+        "Running",
+        "Walking",
+        "Left_Hook_from_Guard"
+      ]
+    },
+    {
+      "id": "heavyweight",
+      "name": "Heavyweight Powerhouse",
+      "style": "Boxer",
+      "special": "Punch_Combo",
+      "file": "assets/fighters/heavyweight_boxer.glb",
+      "size": 1499572,
+      "animations": [
+        "Running",
+        "Walking",
+        "Punch_Combo"
+      ]
+    },
+    {
+      "id": "braided",
+      "name": "Braided Lean-Out",
+      "style": "Boxer",
+      "special": "Counterstrike",
+      "file": "assets/fighters/braided_out_boxer.glb",
+      "size": 1570940,
+      "animations": [
+        "Running",
+        "Walking",
+        "Counterstrike"
+      ]
+    },
+    {
+      "id": "brazilian",
+      "name": "Brazilian MMA Fighter",
+      "style": "MMA",
+      "special": "Rising_Flying_Kick",
+      "file": "assets/fighters/brazilian_mma_fighter.glb",
+      "size": 1401436,
+      "animations": [
+        "Running",
+        "Walking",
+        "Rising_Flying_Kick"
+      ]
+    },
+    {
+      "id": "striker",
+      "name": "MMA Striker",
+      "style": "MMA",
+      "special": "Step_in_High_Kick",
+      "file": "assets/fighters/mma_striker.glb",
+      "size": 1437460,
+      "animations": [
+        "Running",
+        "Walking",
+        "Step_in_High_Kick"
+      ]
+    },
+    {
+      "id": "wrestler",
+      "name": "MMA Wrestler",
+      "style": "MMA",
+      "special": "Over_Shoulder_Throw",
+      "file": "assets/fighters/mma_wrestler.glb",
+      "size": 1453364,
+      "animations": [
+        "Running",
+        "Walking",
+        "Over_Shoulder_Throw"
+      ]
+    },
+    {
+      "id": "bjj",
+      "name": "Tattooed BJJ Specialist",
+      "style": "MMA",
+      "special": "Elbow_Strike",
+      "file": "assets/fighters/bjj_specialist.glb",
+      "size": 2248580,
+      "animations": [
+        "Running",
+        "Walking",
+        "Elbow_Strike"
+      ]
+    }
+  ],
+  "arenas": [
+    {
+      "id": "championship",
+      "name": "Championship Ring",
+      "file": "assets/arenas/championship_ring.glb",
+      "size": 9356932
+    },
+    {
+      "id": "gritty",
+      "name": "Gritty Vintage Ring",
+      "file": "assets/arenas/gritty_vintage_ring.glb",
+      "size": 11535888
+    },
+    {
+      "id": "octagon",
+      "name": "MMA Caged Octagon",
+      "file": "assets/arenas/mma_octagon.glb",
+      "size": 33960872
+    }
+  ],
+  "optimization": {
+    "tool": "gltf-transform 4.1 (weld, simplify, resize, webp)",
+    "results": "868 MB source -> 65 MB optimized; fighter textures 4K -> 2048 webp; arena geometry simplified to 15-30% ratio"
+  },
+  "moveset": {
+    "v": "1.4",
+    "sharedRigFighters": [
+      "veteran",
+      "heavyweight",
+      "braided",
+      "brazilian",
+      "striker",
+      "wrestler",
+      "bjj"
+    ],
+    "uniqueRigFighters": [
+      "blue_lightning"
+    ],
+    "sharedClips": [
+      "Punch_Combo",
+      "Left_Hook_from_Guard",
+      "Counterstrike",
+      "Step_in_High_Kick",
+      "Rising_Flying_Kick",
+      "Elbow_Strike",
+      "Over_Shoulder_Throw"
+    ],
+    "slicedMoves": {
+      "jab": "Punch_Combo[0-0.75s]",
+      "cross": "Punch_Combo[0.75-1.55s]",
+      "straight": "Punch_Combo[1.55-2.47s]",
+      "uppercut": "Counterstrike[0.4-1.5s]",
+      "bodyJab": "Counterstrike[2.6-3.6s]",
+      "bodyHook": "Counterstrike[4.2-5.3s]",
+      "knee": "Elbow_Strike[0.9-1.9s]"
+    },
+    "groundGame": "procedural (no mount/pass/submission clips in the asset pack yet)",
+    "engine": "src/sim.js \u2014 pure deterministic fight simulation v1.4: layered damage (hurt/body/legs), stamina, blocking, counters, combo chains, leg kicks, throws/sprawls, clinch warfare, knockdowns & the count, named submissions, 3x60s rounds with judge cards, tactical AI. Balance harness: boxingmma/scripts/sim_harness.mjs"
+  }
+}

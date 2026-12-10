@@ -1,0 +1,47 @@
+{
+  "game": "BoxingMMA — Fight Night",
+  "artSource": "Meshy AI models synced from Google Drive archive Meshy_models_20261209_024819.zip",
+  "archiveDriveFileId": "1_KuNx59cAcCaAoVJNO5aZQRg3MZ3lYbL",
+  "fighters": [
+    { "id": "blue_lightning", "file": "public/assets/fighters/blue_lightning_boxer.glb", "source": "Meshy_AI_Blue_Lightning_Boxer_20261209_animate_2653b514", "animations": ["Running", "Walking", "Punch_Combo_1"], "bytes": 7508564 },
+    { "id": "veteran", "file": "public/assets/fighters/veteran_boxer.glb", "source": "Meshy_AI_rigged_veteran_boxer_a_pose_20261209_animate_9527ff8c", "animations": ["Running", "Walking", "Left_Hook_from_Guard"], "bytes": 49697252 },
+    { "id": "heavyweight", "file": "public/assets/fighters/heavyweight_boxer.glb", "source": "Meshy_AI_Rigged_Heavyweight_Boxer_20261208_animate_47d223e1", "animations": ["Running", "Walking", "Punch_Combo"], "bytes": 38615412 },
+    { "id": "braided", "file": "public/assets/fighters/braided_out_boxer.glb", "source": "Meshy_AI_rigged_braided_out_boxer_20261209_animate_51a0b29d", "animations": ["Running", "Walking", "Counterstrike"], "bytes": 37630380 },
+    { "id": "brazilian", "file": "public/assets/fighters/brazilian_mma_fighter.glb", "source": "Meshy_AI_rigged_brazilian_mma_fighter_20261209_animate_0ae8fac8", "animations": ["Running", "Walking", "Rising_Flying_Kick"], "bytes": 40321644 },
+    { "id": "striker", "file": "public/assets/fighters/mma_striker.glb", "source": "Meshy_AI_rigged_mma_striker_20261208_animate_c0fb4916", "animations": ["Running", "Walking", "Step_in_High_Kick"], "bytes": 41109140 },
+    { "id": "wrestler", "file": "public/assets/fighters/mma_wrestler.glb", "source": "Meshy_AI_rigged_mma_wrestler_20261208_animate_52ab32a7", "animations": ["Running", "Walking", "Over_Shoulder_Throw"], "bytes": 37746764 },
+    { "id": "bjj", "file": "public/assets/fighters/bjj_specialist.glb", "source": "Meshy_AI_rigged_tattooed_bjj_specialist_20261208_animate_2e818433", "animations": ["Running", "Walking", "Elbow_Strike"], "bytes": 45124012 }
+  ],
+  "arenas": [
+    { "id": "championship", "file": "public/assets/arenas/championship_ring.glb", "source": "Meshy_AI_Championship_Boxing_Ring_20261208_image-to-3d-texture_67dfd43d", "bytes": 75863704 },
+    { "id": "gritty", "file": "public/assets/arenas/gritty_vintage_ring.glb", "source": "Meshy_AI_Gritty_Vintage_Boxing_Ring_20261208_image-to-3d-texture_8df181db", "bytes": 90305616 },
+    { "id": "octagon", "file": "public/assets/arenas/mma_octagon.glb", "source": "Meshy_AI_MMA_Caged_Octagon_20261208_image-to-3d-texture_ac56dc36", "bytes": 217987760 }
+  ],
+  "unusedAssets": [
+    "Meshy_AI_Blue_Lightning_Boxer_20261209_generate_4e673ccb (22.1 MB)",
+    "Meshy_AI_Blue_Lightning_Boxer_20261209_texture_3162bc7c (7.1 MB)",
+    "Meshy_AI_Championship_Boxing_Ring_20261208_generate_c4cc50fb (40.1 MB)",
+    "Meshy_AI_Gritty_Vintage_Boxing_Ring_20261208_generate_20236ec0 (38.5 MB)",
+    "Meshy_AI_Heavyweight_Powerhouse_Boxer_20261208_generate_94307920 (29.1 MB)",
+    "Meshy_AI_Heavyweight_Powerhouse_Boxer_20261208_image-to-3d-texture_7d23b06a (63.3 MB)",
+    "Meshy_AI_Optimized_Heavyweight_Boxer_20261208_texture_remesh_tri_0195e229 (38.3 MB)",
+    "Meshy_AI_braided_lean_out_boxer_model_20261209_generate_eb17c549 (19.7 MB)",
+    "Meshy_AI_braided_lean_out_boxer_model_20261209_image-to-3d-texture_e5112b12 (52.9 MB)",
+    "Meshy_AI_brazilian_mma_fighter_character_20261209_generate_7408ff2c (17.4 MB)",
+    "Meshy_AI_brazilian_mma_fighter_character_20261209_image-to-3d-texture_d3fb50bc (51.5 MB)",
+    "Meshy_AI_mma_striker_character_20261208_generate_2f67627d (17.9 MB)",
+    "Meshy_AI_mma_striker_character_20261208_image-to-3d-texture_a0cc89fe (53.0 MB)",
+    "Meshy_AI_mma_wrestler_character_20261208_generate_4fa6a59c (19.6 MB)",
+    "Meshy_AI_mma_wrestler_character_20261208_image-to-3d-texture_af23c9f9 (54.3 MB)",
+    "Meshy_AI_optimized_bjj_specialist_20261208_texture_remesh_tri_6fef8c00 (44.4 MB)",
+    "Meshy_AI_optimized_braided_out_boxer_20261209_texture_remesh_tri_e6827486 (37.2 MB)",
+    "Meshy_AI_optimized_brazilian_fighter_20261209_texture_remesh_tri_e10ff4fd (40.0 MB)",
+    "Meshy_AI_optimized_mma_striker_20261208_texture_remesh_tri_2db86a11 (40.8 MB)",
+    "Meshy_AI_optimized_mma_wrestler_20261208_texture_remesh_tri_e0a44149 (37.4 MB)",
+    "Meshy_AI_optimized_veteran_boxer_a_pose_20261209_texture_remesh_tri_84de2e70 (49.0 MB)",
+    "Meshy_AI_tattooed_bjj_specialist_20261208_generate_f9e92bea (22.6 MB)",
+    "Meshy_AI_tattooed_bjj_specialist_20261208_image-to-3d-texture_2b470da1 (61.2 MB)",
+    "Meshy_AI_veteran_boxer_a_pose_model_20261209_generate_84e60a18 (26.5 MB)",
+    "Meshy_AI_veteran_boxer_a_pose_model_20261209_image-to-3d-texture_e83b83ab (70.2 MB)"
+  ]
+}
