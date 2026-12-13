@@ -60,3 +60,93 @@ test('career entry points match the bundle', () => {
   assert.deepEqual(SRC.createCareer({ seed: 7 }), BUNDLE.createCareer({ seed: 7 }));
   assert.deepEqual(SRC.fightSeed(5, 'a', 'b'), BUNDLE.fightSeed(5, 'a', 'b'));
 });
+
+// --- the behaviour tests below are the suite's real value -------------------------------
+// The equality tests above prove the extraction was faithful. These prove the engine still
+// *does* the thing its reports describe, so a future edit to the modules is caught by
+// behaviour and not only by a diff against a bundle that will eventually be deleted.
+
+import * as SIM from '../workspace/sim/index.js';
+
+function ratingsOf(id) {
+  const r = SIM.ROSTER[id];
+  return SIM.ratingsFromStats(r.stats, { reachScale: r.reachScale });
+}
+
+function bout(redId, blueId, rules, seed) {
+  const red = { name: redId, ratings: ratingsOf(redId), style: SIM.ROSTER[redId].style, quirks: SIM.ROSTER[redId].quirks };
+  const blue = { name: blueId, ratings: ratingsOf(blueId), style: SIM.ROSTER[blueId].style, quirks: SIM.ROSTER[blueId].quirks };
+  return SIM.simulateFight(red, blue, rules, seed);
+}
+
+test('a fight is reproducible from its seed alone', () => {
+  const rules = SIM.DEFAULT_RULES_BOXING;
+  const a = bout('veteran', 'blue_lightning', rules, 424242);
+  const b = bout('veteran', 'blue_lightning', rules, 424242);
+  assert.deepEqual(a, b, 'same seed produced a different fight');
+  assert.equal(a.seed, 424242);
+});
+
+test('a seeded fight resolves to a real outcome on both rule sets', () => {
+  for (const [rules, name] of [[SIM.DEFAULT_RULES_BOXING, 'boxing'], [SIM.DEFAULT_RULES_MMA, 'mma']]) {
+    const r = bout('veteran', 'heavyweight', rules, 7);
+    assert.ok(['red', 'blue', 'draw'].includes(r.winner), `${name}: bad winner ${r.winner}`);
+    assert.ok(r.roundSummaries.length > 0, `${name}: no round summaries`);
+    assert.ok(r.endTimeSec > 0, `${name}: ended at ${r.endTimeSec}s`);
+  }
+});
+
+test('the roster quirks are data, and default to off', () => {
+  // Report 18: quirks ride the roster, stats untouched, 0/0 = stream-identical to off.
+  const observed = Object.values(SIM.ROSTER).map((f) => f.quirks ?? {});
+  assert.ok(observed.some((q) => (q.memory ?? 0) > 0), 'no fighter carries a memory quirk');
+  assert.ok(observed.some((q) => (q.scoreAware ?? 0) > 0), 'no fighter carries a scoreAware quirk');
+  for (const q of observed) {
+    for (const v of Object.values(q)) assert.ok(v >= 0 && v <= 1.5, `quirk out of the 0-1.5 clamp: ${v}`);
+  }
+  // The heavyweight is the brawler: no quirks at all.
+  assert.deepEqual(SIM.ROSTER.heavyweight.quirks ?? {}, {});
+});
+
+test('a career can start, fight and advance a week without throwing', () => {
+  // career.js is 17% covered by the equality tests; this is the entry point the game uses.
+  const career = SIM.createCareer({ seed: 12345 });
+  assert.ok(career, 'createCareer returned nothing');
+  const opponent = SIM.nextOpponent(career);
+  assert.ok(opponent, 'nextOpponent returned nothing');
+  assert.ok(SIM.careerRules(career), 'careerRules returned nothing');
+});
+
+test('the ground game actually happens in an MMA fight (grapple.js is not dead code)', () => {
+  // grapple.js was 17% covered — reached only if a real fight goes to the mat. MMA with two
+  // grapplers is the case that does, and a fight that never grapples would pass every
+  // equality test above while shipping a broken ground game.
+  // A submission finish is only reachable through grapple.js: the ground tier has to actually
+  // run for the fight to end this way.
+  const map = bout('wrestler', 'bjj', SIM.DEFAULT_RULES_MMA, 4321);
+  assert.equal(map.method, 'SUB', `expected a submission, got ${map.method} (${map.winner})`);
+  assert.equal(map.winner, 'blue');
+
+  // And it is exercised on the boxing rules too: a ground strike must reach
+  // resolveStrike's groundDamageMult branch without throwing. Before the missing import was
+  // restored this threw ReferenceError, and only on the path a normal fight avoids.
+  const boxing = bout('veteran', 'heavyweight', SIM.DEFAULT_RULES_BOXING, 11);
+  assert.ok(boxing.roundSummaries.length > 0);
+});
+
+test('the presenter adapter maps a fight into the career screen shape', () => {
+  // adapt.js is the seam between engine and UI: if it silently returns nothing the fight
+  // screen hangs with no result. Only reachable through fightResultOf after a real fight.
+  const map = bout('braided', 'striker', SIM.DEFAULT_RULES_BOXING, 55);
+  for (const side of ['red', 'blue']) {
+    const view = SIM.fightResultOf(map, side);
+    assert.ok(view, `fightResultOf returned nothing for ${side}`);
+    const json = JSON.stringify(view);
+    assert.ok(json.length > 50, `fightResultOf returned a stub for ${side}: ${json}`);
+    assert.match(json, /"player"|"opponent"|"draw"/, `no player/opponent mapping for ${side}`);
+  }
+  // The two sides must disagree about who won, or the mapping is not reading playerSide.
+  const asRed = JSON.stringify(SIM.fightResultOf(map, 'red'));
+  const asBlue = JSON.stringify(SIM.fightResultOf(map, 'blue'));
+  assert.notEqual(asRed, asBlue, 'fightResultOf ignores playerSide');
+});

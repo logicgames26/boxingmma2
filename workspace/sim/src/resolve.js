@@ -1,6 +1,9 @@
 import { deriveFighter } from './ratings.js';
 import { TICKS_PER_SEC, bearingOf, clamp01, clamp2, clampRing2D, distOf, finishFight, newRoundStats, other, pushEvent } from './state.js';
 import { MOVES, ZONE_DMG, ZONE_STUN, moveTicks, strikeRangeM } from './actions.js';
+// groundDamageMult lives in grapple.js. It was a bundle-level hoisted function, so the
+// extraction had no import to follow — this is the one cross-module call the split broke.
+import { groundDamageMult } from './grapple.js';
 
 var STUN_BASE = 14;
 var COUNTER_MULT = 1.24;

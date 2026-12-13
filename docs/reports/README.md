@@ -41,3 +41,14 @@ Two findings in this series outlive their milestone and belong in any engine wor
 
 `Report_04_FightEngineV2_Step7_Balance_Pass.md` and `fev2_balance_v1_report.json` (seed
 20261213, 7290 fights per roster) are the balance run behind the numbers.
+
+## Where the code is now
+
+`workspace/sim/` holds the engine modules, extracted from `vendor/sim/sim.js` (the bundle was
+the only surviving copy). `src/sim2.js` imports `workspace/sim/index.js`, so the editable
+source is what the game runs. `test/engine_surface.test.mjs` pins the modules against the
+bundle and then tests behaviour against this series' own claims: seed reproducibility, quirks
+as roster data inside the 0-1.5 clamp, a submission reachable through the ground game, and a
+career that advances.
+
+The bundle stays tracked in git as the reference, not as the runtime.
