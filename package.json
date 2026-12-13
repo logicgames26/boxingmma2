@@ -1,11 +1,13 @@
 {
   "name": "boxingmma",
-  "version": "1.4.0",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
   "description": "3D boxing/MMA fighting game built on the Meshy AI model roster (three.js)",
   "scripts": {
     "setup": "bash scripts/setup-vendor.sh && bash scripts/download-assets.sh",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/",
+    "test:engine": "node --test test/engine_surface.test.mjs"
   }
 }
