@@ -1,7 +1,8 @@
 /**
  * sim2.js — M6 cutover bridge (D3 authority flip).
  *
- * The NEW Fight Engine v2 (workspace/sim, bundled at /vendor/sim/sim.js)
+ * The NEW Fight Engine v2 (workspace/sim/index.js — the modules recovered from the bundle;
+ * vendor/sim/sim.js is kept only as the reference the engine test compares against)
  * takes over fight authority, wrapped in the OLD FightSim presenter contract
  * so main.js needs only an import swap:
  *   - update(dt, inp, null)   fixed-tick 60 Hz session stepping
@@ -19,7 +20,7 @@
  * setMoveIntent (movement), setGuard (block) — the sim AI still assists with
  * spacing/cadence (hybrid control).
  */
-import * as SIM from '/vendor/sim/sim.js';
+import * as SIM from '/workspace/sim/index.js';
 import { BASE_MOVE_STATS, RULES, GROUND, maxStamina } from './sim.js';
 
 export { BASE_MOVE_STATS, RULES, GROUND, maxStamina };

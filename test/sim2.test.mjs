@@ -1,7 +1,7 @@
 /**
  * sim2.test.mjs — M6-d headless integration test for the cutover bridge.
- * sim2.js imports '/vendor/sim/sim.js' (browser-absolute); for node we copy
- * it to a temp file with that specifier rewritten to the bundle's real path,
+ * sim2.js imports '/workspace/sim/index.js' (browser-absolute); for node we copy
+ * it to a temp file with that specifier rewritten to the engine's real path,
  * then exercise the old FightSim contract end to end.
  */
 import { test } from 'node:test';
@@ -13,10 +13,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, '..', 'src', 'sim2.js'), 'utf8');
-const bundle = join(here, '..', 'vendor', 'sim', 'sim.js');
+const engine = join(here, '..', 'workspace', 'sim', 'index.js');
 const patched = src.replace(
-  "import * as SIM from '/vendor/sim/sim.js';",
-  `import * as SIM from ${JSON.stringify(pathToFileURL(bundle).href)};`,
+  "import * as SIM from '/workspace/sim/index.js';",
+  `import * as SIM from ${JSON.stringify(pathToFileURL(engine).href)};`,
 );
 // The './sim.js' relative import must keep resolving, so the temp copy lives
 // in src/ and is removed once the module graph is loaded.
