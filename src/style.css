@@ -262,3 +262,63 @@ html, body {
   transition: opacity 0.35s ease;
 }
 #vignette.hurt { opacity: 1; }
+
+/* ---------------- career (M9) ---------------- */
+.career-menu-row { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+.career-inner {
+  width: min(860px, 92vw); max-height: 92vh; overflow-y: auto;
+  padding: 34px 26px; text-align: center;
+  background: rgba(10, 12, 18, 0.88); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+.logo.small { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 18px; }
+.career-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+@media (max-width: 640px) { .career-grid { grid-template-columns: 1fr; } }
+.career-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 14px 12px; text-align: left;
+}
+.cc-title { font-size: 11px; letter-spacing: 2px; color: #8fa3c8; margin-bottom: 6px; }
+.cc-big { font-size: clamp(1.1rem, 2.6vw, 1.5rem); font-weight: 800; color: #fff; }
+.cc-sub { font-size: 13px; color: #a9b7d0; margin-top: 4px; }
+.career-train { margin: 14px 0; }
+.ct-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.ct-btn {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+  color: #dbe6f5; padding: 9px 13px; border-radius: 9px; cursor: pointer;
+  font: inherit; font-size: 12px; letter-spacing: 1px;
+}
+.ct-btn:disabled { opacity: 0.4; cursor: default; }
+.ct-btn:not(:disabled):hover { background: rgba(255,255,255,0.13); }
+.ct-cur { color: #ffd76e; font-weight: 700; }
+.career-btns { margin: 18px 0 8px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.career-history { margin-top: 12px; text-align: left; font-size: 13px; color: #93a3bd; }
+.career-history .ch-row { padding: 4px 2px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.career-history .ch-win { color: #7fe08a; }
+.career-history .ch-loss { color: #ff7d6e; }
+.career-history .ch-title { color: #ffd76e; }
+.career-banner {
+  background: rgba(255, 215, 110, 0.1); border: 1px solid rgba(255, 215, 110, 0.4);
+  color: #ffd76e; border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 14px;
+}
+.career-line { margin: 14px 0 4px; font-size: 15px; color: #ffd76e; }
+
+
+/* M17: down-phase rise meter (the player's riseProgress fill; the count
+   itself stays on the sticky announcer) */
+#rise-meter {
+  position: absolute; left: 50%; bottom: 16%;
+  transform: translateX(-50%);
+  width: min(360px, 60vw);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(10, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: none; text-align: center;
+  pointer-events: none;
+}
+#rise-meter.show { display: block; }
+.rise-track { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+#rise-fill { height: 100%; width: 0%; border-radius: 5px; background: linear-gradient(90deg, #e8b23a, #ff5c3a); transition: width 0.08s linear; }
+#rise-meter.locked #rise-fill { opacity: 0.25; }
+#rise-label { margin-top: 7px; font-size: 13px; letter-spacing: 0.14em; color: #f2e9dc; text-transform: uppercase; }
