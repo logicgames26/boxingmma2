@@ -150,3 +150,38 @@ test('the presenter adapter maps a fight into the career screen shape', () => {
   const asBlue = JSON.stringify(SIM.fightResultOf(map, 'blue'));
   assert.notEqual(asRed, asBlue, 'fightResultOf ignores playerSide');
 });
+
+// --- the career entry points, called the way the game calls them --------------------------
+// These were 40% covered and every earlier test passed them a bare state object, which is not
+// what career_ui.js passes. Checked against the real signatures below.
+
+test('overallRating takes the RATINGS shape, not raw stats', () => {
+  // ratingsFromStats is the boundary: raw stats use `guard`, ratings use `defense`. Passing
+  // stats straight in yields NaN — a silent bug, since NaN renders as "NaN" not as an error.
+  const ratings = SIM.ratingsFromStats({ power: 70, speed: 70, chin: 70, stamina: 70, footwork: 70, guard: 70 });
+  assert.equal(SIM.overallRating(ratings), 70);
+  assert.ok(!Number.isNaN(SIM.overallRating(ratings)), 'overallRating returned NaN for valid ratings');
+  const stats = { power: 70, speed: 70, chin: 70, stamina: 70, footwork: 70, guard: 70 };
+  assert.ok(Number.isNaN(SIM.overallRating(stats)), 'raw stats should NOT be accepted silently');
+});
+
+test('a career fight can be finished and recorded', () => {
+  // finishCareerFight(state, result, playerSide, opp, seed) — the career screen's own call.
+  const state = SIM.createCareer({ seed: 4242 });
+  const opp = SIM.nextOpponent(state);
+  // state.base is a bare stats object; roster entries wrap theirs in .stats.
+  const fromStats = (stats, reachScale) => SIM.ratingsFromStats(stats, { reachScale });
+  const red = { name: 'player', ratings: fromStats(state.base, state.reachScale), style: SIM.DEFAULT_STYLE };
+  const blue = {
+    name: opp.entry.id,
+    ratings: fromStats(opp.entry.stats, opp.entry.reachScale),
+    style: opp.entry.style,
+    quirks: opp.entry.quirks,
+  };
+  const result = SIM.simulateFight(red, blue, SIM.DEFAULT_RULES_BOXING, SIM.fightSeed(state));
+  const out = SIM.finishCareerFight(state, result, 'red', opp, SIM.fightSeed(state));
+  assert.ok(out, 'finishCareerFight returned nothing');
+  assert.ok(out.state, 'no new state');
+  assert.equal(out.state.record.win + out.state.record.loss + out.state.record.draw, 1, 'the fight was not recorded');
+  assert.ok(Array.isArray(out.newInjuries), 'newInjuries is not an array');
+});
