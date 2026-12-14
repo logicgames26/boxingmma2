@@ -1,0 +1,39 @@
+name: main accepts only merged PRs
+
+# Branch protection on this repo cannot refuse a direct push (see docs/GITHUB.md),
+# so this is the rule instead: anything reaching main that did not come from a PR
+# fails, and the failure is visible on the commit.
+#
+# To get onto main you open a PR, get it reviewed by someone who is not the author,
+# and merge it. That is the whole policy.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  pr-only:
+    name: main must come from a merged pull request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the push was a PR merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          code=$(curl -s -o /tmp/prs.json -w '%{http_code}' \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/commits/$SHA/pulls")
+          if [ "$code" != "200" ]; then
+            echo "::error::Could not check whether $SHA came from a pull request (HTTP $code)."
+            exit 1
+          fi
+          count=$(node -e 'const p=require("/tmp/prs.json");process.stdout.write(String(Array.isArray(p)?p.length:0))')
+          if [ "$count" = "0" ]; then
+            echo "::error::Direct push to main. main only accepts commits that arrived through a merged pull request. Move this work to a branch and open a PR."
+            exit 1
+          fi
+          echo "$SHA arrived through $count pull request(s). OK."
