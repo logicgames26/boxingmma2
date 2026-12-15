@@ -1,0 +1,247 @@
+{
+ "generatedAt": "2026-12-13T08:05:41.807Z",
+ "baseSeed": "20261213",
+ "fightsPerPairing": 80,
+ "sim": "fev2 v0 (migration steps 1-4 workspace build)",
+ "rosterBoxing": {
+  "fights": 7290,
+  "redWinPct": 50,
+  "blueWinPct": 49.1,
+  "drawPct": 0.9,
+  "decisiveRedPct": 50.4,
+  "koPct": 0,
+  "tkoPct": 35.8,
+  "subPct": 0,
+  "finishPct": 35.8,
+  "decisionPct": 63.3,
+  "medianLengthTicks": 3180,
+  "avgThrown": 298.3,
+  "avgLanded": 219,
+  "landPct": 73.4,
+  "avgTakedowns": 0,
+  "avgSubAttempts": 0
+ },
+ "rosterMma": {
+  "fights": 7290,
+  "redWinPct": 49.6,
+  "blueWinPct": 49.7,
+  "drawPct": 0.7,
+  "decisiveRedPct": 49.9,
+  "koPct": 0,
+  "tkoPct": 16.8,
+  "subPct": 31.3,
+  "finishPct": 48.1,
+  "decisionPct": 51.2,
+  "medianLengthTicks": 3300,
+  "avgThrown": 318.8,
+  "avgLanded": 219.5,
+  "landPct": 68.9,
+  "avgTakedowns": 4,
+  "avgSubAttempts": 1.1
+ },
+ "ovrGate": {
+  "boxingRedWinPct": 83.9,
+  "mmaRedWinPct": 78.9,
+  "pass": false
+ },
+ "gameplanMatrixRaw": {
+  "Balanced|Pressure": 49.1,
+  "Balanced|Outbox": 46.4,
+  "Balanced|Counter": 46.4,
+  "Balanced|Headhunter": 52.6,
+  "Balanced|Grappler": 59.6,
+  "Pressure|Balanced": 48.2,
+  "Pressure|Outbox": 43.9,
+  "Pressure|Counter": 52.6,
+  "Pressure|Headhunter": 56.1,
+  "Pressure|Grappler": 42.1,
+  "Outbox|Balanced": 43.9,
+  "Outbox|Pressure": 52.6,
+  "Outbox|Counter": 52.6,
+  "Outbox|Headhunter": 52.6,
+  "Outbox|Grappler": 48.2,
+  "Counter|Balanced": 52.6,
+  "Counter|Pressure": 52.6,
+  "Counter|Outbox": 54.7,
+  "Counter|Headhunter": 57.4,
+  "Counter|Grappler": 56.1,
+  "Headhunter|Balanced": 46.4,
+  "Headhunter|Pressure": 56.1,
+  "Headhunter|Outbox": 42.1,
+  "Headhunter|Counter": 64.9,
+  "Headhunter|Grappler": 40.4,
+  "Grappler|Balanced": 49.1,
+  "Grappler|Pressure": 50.9,
+  "Grappler|Outbox": 53.6,
+  "Grappler|Counter": 48.2,
+  "Grappler|Headhunter": 57.1
+ },
+ "gameplanMatrix": {
+  "Balanced|Pressure": 50.4,
+  "Balanced|Outbox": 51.3,
+  "Balanced|Counter": 46.9,
+  "Balanced|Headhunter": 53.1,
+  "Balanced|Grappler": 55.3,
+  "Pressure|Balanced": 49.6,
+  "Pressure|Outbox": 45.7,
+  "Pressure|Counter": 50,
+  "Pressure|Headhunter": 50,
+  "Pressure|Grappler": 45.6,
+  "Outbox|Balanced": 48.8,
+  "Outbox|Pressure": 54.4,
+  "Outbox|Counter": 49,
+  "Outbox|Headhunter": 55.3,
+  "Outbox|Grappler": 47.3,
+  "Counter|Balanced": 53.1,
+  "Counter|Pressure": 50,
+  "Counter|Outbox": 51,
+  "Counter|Headhunter": 46.2,
+  "Counter|Grappler": 54,
+  "Headhunter|Balanced": 46.9,
+  "Headhunter|Pressure": 50,
+  "Headhunter|Outbox": 44.8,
+  "Headhunter|Counter": 53.8,
+  "Headhunter|Grappler": 41.7,
+  "Grappler|Balanced": 44.8,
+  "Grappler|Pressure": 54.4,
+  "Grappler|Outbox": 52.7,
+  "Grappler|Counter": 46.1,
+  "Grappler|Headhunter": 58.4
+ },
+ "gameplanGatePass": true,
+ "gameplanGateFails": [],
+ "sensitivity": {
+  "power": {
+   "winPct": 57.2,
+   "delta": 7.2,
+   "pass": true,
+   "rules": "boxing"
+  },
+  "speed": {
+   "winPct": 58.5,
+   "delta": 8.5,
+   "pass": true,
+   "rules": "boxing"
+  },
+  "chin": {
+   "winPct": 61.2,
+   "delta": 11.2,
+   "pass": false,
+   "rules": "boxing"
+  },
+  "stamina": {
+   "winPct": 58.4,
+   "delta": 8.4,
+   "pass": true,
+   "rules": "boxing"
+  },
+  "defense": {
+   "winPct": 57.2,
+   "delta": 7.2,
+   "pass": true,
+   "rules": "boxing"
+  },
+  "footwork": {
+   "winPct": 51,
+   "delta": 1,
+   "pass": false,
+   "rules": "boxing"
+  },
+  "strength": {
+   "winPct": 45.6,
+   "delta": -4.4,
+   "pass": false,
+   "rules": "mma"
+  },
+  "kicking": {
+   "winPct": 53.4,
+   "delta": 3.4,
+   "pass": true,
+   "rules": "mma"
+  },
+  "grappling": {
+   "winPct": 53.4,
+   "delta": 3.4,
+   "pass": true,
+   "rules": "mma"
+  }
+ },
+ "sensitivityGateFails": [
+  "chin: 11.2 pts",
+  "footwork: 1 pts",
+  "strength: -4.4 pts"
+ ],
+ "crossover": {
+  "boxerWinPctBoxingRules": 61.1,
+  "mmaWinPctMmaRules": 60,
+  "pass": true
+ },
+ "goldenFights": [
+  {
+   "seed": "golden-101",
+   "winner": "red",
+   "method": "SD",
+   "round": 3,
+   "timeSec": 180,
+   "hash": "40a2f688",
+   "events": 309
+  },
+  {
+   "seed": "golden-202",
+   "winner": "blue",
+   "method": "UD",
+   "round": 3,
+   "timeSec": 180,
+   "hash": "10bf94f8",
+   "events": 307
+  },
+  {
+   "seed": "golden-303",
+   "winner": "blue",
+   "method": "SD",
+   "round": 3,
+   "timeSec": 180,
+   "hash": "5ded05f8",
+   "events": 299
+  },
+  {
+   "seed": "golden-404",
+   "winner": "blue",
+   "method": "TKO",
+   "round": 3,
+   "timeSec": 158.2,
+   "hash": "09ff8e19",
+   "events": 311
+  },
+  {
+   "seed": "golden-505",
+   "winner": "blue",
+   "method": "SD",
+   "round": 3,
+   "timeSec": 180,
+   "hash": "6d83a265",
+   "events": 309
+  },
+  {
+   "seed": "golden-606",
+   "winner": "red",
+   "method": "UD",
+   "round": 3,
+   "timeSec": 180,
+   "hash": "92366385",
+   "events": 316
+  }
+ ],
+ "gates": {
+  "G1_ovr": false,
+  "G2_gameplans": true,
+  "G3_sensitivity": false,
+  "G4_finishRates": {
+   "boxing": true,
+   "mma": true
+  },
+  "G5_crossover": true
+ },
+ "elapsedMs": 84168,
+ "fightsPerSecond": 222
+}

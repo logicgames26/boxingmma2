@@ -6,8 +6,35 @@ Plain JavaScript + Three.js (vendored in `vendor/three`), no build step.
 - First-time setup on a new machine: `npm run setup` (vendors three.js, downloads the Meshy archive from Google Drive).
 - Engine: `src/sim.js` is pure, seeded and deterministic (no three.js). `src/main.js` is the presentation layer.
 - **Balance test:** `node scripts/sim_harness.mjs [batches] [matchesPerBatch]` runs AI-vs-AI fights. Run it after any change to sim, AI or move stats.
+
+- **Unit tests:** `npm test` (or `node --test test/`). Runs the sim2 bridge tests and
+  `engine_surface.test.mjs`, which pins the recovered engine in `workspace/sim/` against the
+  shipped bundle `vendor/sim/sim.js` — surface, roster data, per-fighter ratings, and simulated
+  fights on fixed seeds. If you edit the engine and this fails, the bundle is stale or the
+  module split broke; do not delete the test to make it pass.
+- **The engine source lives in `workspace/sim/`**, extracted from `vendor/sim/sim.js` (the
+  TypeScript originals were lost in the cloud sandbox). Edit the modules, not the bundle. The
+  bundle is tracked in git on purpose — it is the reference the test compares against, and
+  `scripts/setup-vendor.sh` does not restore it.
+- **Two rules from the engine reports, both learned the hard way:**
+  - Never hardcode a test clock. `tickRoundEnd` is 18,000 ticks (five-minute MMA rounds); a
+    90-second assumption meant a whole code path never executed in any test (Report 18).
+  - The damage economy is conserved — power prices the stun chain and KO risk, not accumulated
+    chip. A balance idea that assumes a damage margin has no signal to read (Report 18).
 - Assets: `ASSETS.md` and `assets/manifest.json` (Drive ids). Game files are in `public/assets/{fighters,arenas}` (gitignored; re-download with the setup script).
 - `server.js` was fixed on 2026-12-10 for folders with spaces and for Windows paths (it used to return 404 for everything). The original is `server.js.orig`.
+
+## Git rules (all AI agents: follow these)
+
+- **Never commit to `main`. Every change lands as a pull request from a branch.**
+  Branch names: `wo/<work-order>-<slug>` for studio work, `fix/`, `feat/`, `docs/` otherwise.
+- **A PR is reviewed by someone who is not its author.** The builder never signs off its own work.
+- **Merges are human.** Until the reviewer seat has logged ten clean verdicts, do not merge your
+  own PR, and do not merge anyone else's. Open it, say what you tested, stop.
+- Branch protection cannot refuse a direct push here — see `docs/GITHUB.md` for why, tested. A
+  workflow flags direct pushes after the fact; it does not prevent them. The rule holds because
+  nobody treats it as optional.
+- Delete the branch when the PR merges (the repo does it automatically).
 
 ## 3D asset rules (all AI agents: follow these)
 

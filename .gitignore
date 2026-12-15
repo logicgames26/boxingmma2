@@ -1,10 +1,15 @@
 # large binaries live in Drive; repopulate with scripts/download-assets.sh
 public/assets/
 # three.js runtime is vendored by scripts/setup-vendor.sh
-vendor/
+vendor/*
 node_modules/
 package-lock.json
 .assets-tmp/
 *.log
 .DS_Store
 *.orig
+
+# The engine bundle is NOT restored by scripts/setup-vendor.sh (that script fetches three.js).
+# It is the only copy of the Fight Engine v2 source, and test/engine_surface.test.mjs pins the
+# recovered modules against it, so it stays in git.
+!vendor/sim/
