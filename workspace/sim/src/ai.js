@@ -4,6 +4,7 @@ import { MOVES, availableMoves, strikeRangeM } from './actions.js';
 import { startStrike } from './resolve.js';
 import { CLINCH_RANGE_M, tryClinchEntry } from './grapple.js';
 
+var OPENING_BOXING_AGGRESSION_MULT = 0.5;
 var BASE_MOVE_WEIGHTS = {
   jab: 30,
   cross: 16,
@@ -93,6 +94,10 @@ function aiDecide(state, f, aiRng) {
     f.intent = aiRng.chance(0.5) ? "strafeL" : "strafeR";
   } else {
     f.intent = "hold";
+  }
+  // Ease into boxing's opening minute; later rounds and MMA retain their normal pace.
+  if (state.rules.discipline === "boxing" && state.round === 1 && t < state.tickRoundEnd / 3) {
+    gate *= OPENING_BOXING_AGGRESSION_MULT;
   }
   if (!aiRng.chance(clampC(gate * f.behavior.aggression))) {
     if (aiRng.chance(clampC(beh.guardChance * f.behavior.defense))) {
