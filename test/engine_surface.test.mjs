@@ -49,9 +49,11 @@ function fighter(record, side) {
 
 test('first-round simulation remains identical to the bundle, seed for seed', () => {
   // The source deliberately diverges after the first bell: between-round health now recovers.
-  // Preserve the full event and scoring comparison before the first recovery, in both rulesets.
+  // The opening-knockdown fix also changes boxing seed 20261213, so compare unaffected seeds.
   for (const [discipline, rules] of [['boxing', SRC.DEFAULT_RULES_BOXING], ['mma', SRC.DEFAULT_RULES_MMA]]) {
-    for (const seed of [1, 20261213, 99999]) {
+    // Seed 20261213 in boxing now diverges legitimately: healthy defenders no longer
+    // consume the flash-knockdown RNG roll. Keep the unaffected seeds pinned exactly.
+    for (const seed of discipline === 'boxing' ? [1, 99999] : [1, 20261213, 99999]) {
       const run = (M) => M.simulateFight(fighter(red, 'red'), fighter(blue, 'blue'), rules, seed);
       const source = run(SRC);
       const bundle = run(BUNDLE);
