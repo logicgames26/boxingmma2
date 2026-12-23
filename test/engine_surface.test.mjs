@@ -47,22 +47,23 @@ function fighter(record, side) {
   return { name: record.id, ratings, style: record.style, behavior: undefined, quirks: record.quirks, side };
 }
 
-test('first-round boxing events and punch stats remain identical to the bundle on unaffected seeds', () => {
-  // Recovery changes later rounds; judging changes cards from the first round onward.
-  // Boxing seed 20261213 diverges because the flash-knockdown fix changes RNG consumption.
-  // MMA diverges because the bundle still carries the provisional V2 kick table.
+test('boxing first-round parity with the bundle excludes intentional opening-tempo changes', () => {
+  // MMA uses the restored V1 kick table; boxing is still the right bundle comparator.
+  // IN-13c halves opening-minute aggression, so full events/stats now intentionally diverge
+  // even on the previously unaffected seeds (1 and 99999). Preserve the common surface:
+  // same round structure and judge count, with real punches on both sides of the comparison.
   for (const seed of [1, 99999]) {
     const run = (M) => M.simulateFight(fighter(red, 'red'), fighter(blue, 'blue'), SRC.DEFAULT_RULES_BOXING, seed);
     const source = run(SRC);
     const bundle = run(BUNDLE);
-    assert.deepEqual(source.events.filter((e) => e.round === 1), bundle.events.filter((e) => e.round === 1),
-      `round-one events diverged: boxing seed ${seed}`);
-    assert.deepEqual(source.roundSummaries[0].red, bundle.roundSummaries[0].red,
-      `round-one red punch stats diverged: boxing seed ${seed}`);
-    assert.deepEqual(source.roundSummaries[0].blue, bundle.roundSummaries[0].blue,
-      `round-one blue punch stats diverged: boxing seed ${seed}`);
     assert.equal(source.roundSummaries[0].cards.length, bundle.roundSummaries[0].cards.length,
       `round-one judge count diverged: boxing seed ${seed}`);
+    for (const result of [source, bundle]) {
+      assert.ok(result.events.some((e) => e.round === 1 && e.type === 'strike'),
+        `boxing seed ${seed} never exercised the first-round strike path`);
+    }
+    assert.notDeepEqual(source.events.filter((e) => e.round === 1), bundle.events.filter((e) => e.round === 1),
+      `boxing seed ${seed} did not exercise the intended IN-13c opening-tempo divergence`);
   }
 });
 
@@ -131,8 +132,8 @@ test('the ground game actually happens in an MMA fight (grapple.js is not dead c
   // grapple.js was 17% covered — reached only if a real fight goes to the mat. MMA with two
   // grapplers is the case that does, and a fight that never grapples would pass every
   // equality test above while shipping a broken ground game.
-  // The V1 kick table changes seed 61 to a TKO; seed 53 finishes by a blue submission
-  // after submission attempts, proving the ground tier runs on the combined engine.
+  // With restored V1 kicks and 5% heal, seed 61 is a TKO; seed 53 still submits
+  // after ground-tier attempts, with a pinned blue winner on the combined engine.
   const map = bout('wrestler', 'bjj', SIM.DEFAULT_RULES_MMA, 53);
   assert.equal(map.method, 'SUB', `expected a submission, got ${map.method} (${map.winner})`);
   assert.equal(map.winner, 'blue');

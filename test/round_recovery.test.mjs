@@ -4,13 +4,13 @@ import { applyRoundRecovery } from '../workspace/sim/src/state.js';
 
 const fighter = (health) => ({ health, stamina: 50, staminaPool: 100, stunMeter: 20, bodyDamage: 12, legDamage: 9 });
 
-test('between-round recovery heals living fighters by 15 hp, capped at 100', () => {
+test('between-round recovery heals living fighters by 5 hp, capped at 100', () => {
   const state = { phase: 'standing' };
   const hurt = fighter(63);
-  const nearFull = fighter(94);
+  const nearFull = fighter(97);
   applyRoundRecovery(hurt, state);
   applyRoundRecovery(nearFull, state);
-  assert.equal(hurt.health, 78);
+  assert.equal(hurt.health, 68);
   assert.equal(nearFull.health, 100);
 });
 
