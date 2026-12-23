@@ -47,11 +47,18 @@ function fighter(record, side) {
   return { name: record.id, ratings, style: record.style, behavior: undefined, quirks: record.quirks, side };
 }
 
-test('simulated fights are identical to the bundle, seed for seed', () => {
+test('first-round simulation remains identical to the bundle, seed for seed', () => {
+  // The source deliberately diverges after the first bell: between-round health now recovers.
+  // Preserve the full event and scoring comparison before the first recovery, in both rulesets.
   for (const [discipline, rules] of [['boxing', SRC.DEFAULT_RULES_BOXING], ['mma', SRC.DEFAULT_RULES_MMA]]) {
     for (const seed of [1, 20261213, 99999]) {
       const run = (M) => M.simulateFight(fighter(red, 'red'), fighter(blue, 'blue'), rules, seed);
-      assert.deepEqual(run(SRC), run(BUNDLE), `simulateFight diverged: ${discipline} seed ${seed}`);
+      const source = run(SRC);
+      const bundle = run(BUNDLE);
+      assert.deepEqual(source.events.filter((e) => e.round === 1), bundle.events.filter((e) => e.round === 1),
+        `round-one events diverged: ${discipline} seed ${seed}`);
+      assert.deepEqual(source.roundSummaries[0], bundle.roundSummaries[0],
+        `round-one score diverged: ${discipline} seed ${seed}`);
     }
   }
 });
@@ -121,11 +128,12 @@ test('the ground game actually happens in an MMA fight (grapple.js is not dead c
   // grapple.js was 17% covered — reached only if a real fight goes to the mat. MMA with two
   // grapplers is the case that does, and a fight that never grapples would pass every
   // equality test above while shipping a broken ground game.
-  // A submission finish is only reachable through grapple.js: the ground tier has to actually
-  // run for the fight to end this way.
-  const map = bout('wrestler', 'bjj', SIM.DEFAULT_RULES_MMA, 4321);
+  // A submission finish proves the ground tier still runs on the recovered engine.
+  // The previous seed's outcome changed when corner recovery was restored.
+  const map = bout('wrestler', 'bjj', SIM.DEFAULT_RULES_MMA, 12);
   assert.equal(map.method, 'SUB', `expected a submission, got ${map.method} (${map.winner})`);
   assert.equal(map.winner, 'blue');
+  assert.ok(map.events.some((e) => e.type === 'submissionAttempt'), 'ground-tier submission never attempted');
 
   // And it is exercised on the boxing rules too: a ground strike must reach
   // resolveStrike's groundDamageMult branch without throwing. Before the missing import was

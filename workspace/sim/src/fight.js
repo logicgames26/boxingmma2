@@ -45,7 +45,7 @@ function createFightSession(red, blue, rules, seed, opts = {}) {
     if (player) player.queued = null;
     for (const side of ["red", "blue"]) {
       const f = state.fighters[side];
-      if (round > 1) applyRoundRecovery(f);
+      if (round > 1) applyRoundRecovery(f, state);
       f.derived = deriveFighter(f.ratings, clamp01(f.stamina / f.staminaPool));
       f.nextDecisionTick = state.tick + 1 + Math.round(f.derived.reactionFrames * 0.5);
       f.roundStats.push(newRoundStats());
