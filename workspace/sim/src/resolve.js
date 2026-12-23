@@ -11,6 +11,7 @@ var DAMAGE_SCALE = 0.5;
 var GUARD_DRAIN_SHARE = 0.4;
 var KNOCKDOWN_THRESHOLD = 100;
 var FLASH_KD_BASE = 0.12;
+var FLASH_KD_MAX_HEALTH = 85;
 var FLASH_KD_STUN_REF = 12;
 var GETUP_BASE_TICKS = 240;
 var GETUP_EFFORT_TICKS = 18;
@@ -216,7 +217,7 @@ function resolveStrike(state, atk, def, resolveRng) {
     healthRed,
     healthBlue
   });
-  if (move.zone === "head" && move.key !== "jab" && state.phase !== "over") {
+  if (move.zone === "head" && move.key !== "jab" && state.phase !== "over" && def.health < FLASH_KD_MAX_HEALTH) {
     const flashP = Math.max(
       0,
       Math.min(
