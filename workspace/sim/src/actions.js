@@ -14,13 +14,12 @@ var MOVES = {
   hookBody: { key: "hookBody", label: "Body Hook", startup: 0.16, active: 0.13, recovery: 0.24, dmgMult: 0.9, stunMult: 0.45, staminaCost: 9, reachBonus: 0.04, zone: "body", isKick: false, mmaOnly: false, provenance: "PROVISIONAL" },
   leadElbow: { key: "leadElbow", label: "Lead Elbow", startup: 0.13, active: 0.09, recovery: 0.2, dmgMult: 1.05, stunMult: 1.15, staminaCost: 10, reachBonus: -0.05, zone: "head", isKick: false, mmaOnly: true, provenance: "v2-port" },
   rearElbow: { key: "rearElbow", label: "Elbow", startup: 0.15, active: 0.09, recovery: 0.22, dmgMult: 1.18, stunMult: 1.25, staminaCost: 11, reachBonus: -0.05, zone: "head", isKick: false, mmaOnly: true, provenance: "v2-port" },
-  // PROVISIONAL kick family — v2 constants pending re-measurement; the batch
-  // gates (plan step 5) tune these before any balance verdict.
-  legKick: { key: "legKick", label: "Leg Kick", startup: 0.17, active: 0.1, recovery: 0.26, dmgMult: 0.85, stunMult: 0.7, staminaCost: 12, reachBonus: 0.1, zone: "legs", isKick: true, mmaOnly: true, provenance: "PROVISIONAL" },
-  bodyKick: { key: "bodyKick", label: "Body Kick", startup: 0.22, active: 0.11, recovery: 0.3, dmgMult: 1.15, stunMult: 1, staminaCost: 16, reachBonus: 0.08, zone: "body", isKick: true, mmaOnly: true, provenance: "PROVISIONAL" },
-  headKick: { key: "headKick", label: "Head Kick", startup: 0.3, active: 0.12, recovery: 0.38, dmgMult: 1.65, stunMult: 1.75, staminaCost: 20, reachBonus: 0.05, zone: "head", isKick: true, mmaOnly: true, provenance: "PROVISIONAL" },
-  knee: { key: "knee", label: "Knee", startup: 0.16, active: 0.1, recovery: 0.24, dmgMult: 1.1, stunMult: 1.1, staminaCost: 13, reachBonus: -0.05, zone: "body", isKick: true, mmaOnly: true, provenance: "PROVISIONAL" },
-  footStomp: { key: "footStomp", label: "Foot Stomp", startup: 0.1, active: 0.08, recovery: 0.16, dmgMult: 0.45, stunMult: 0.3, staminaCost: 6, reachBonus: 0.02, zone: "legs", isKick: true, mmaOnly: true, provenance: "PROVISIONAL" }
+  // MMA kicks use V1's STRIKE_SPECS (BoxingController.ts) for now.
+  legKick: { key: "legKick", label: "Leg Kick", startup: 0.16, active: 0.13, recovery: 0.22, dmgMult: 0.96, stunMult: 0.42, staminaCost: 9, reachBonus: 0.34, zone: "legs", isKick: true, mmaOnly: true, provenance: "v1" },
+  bodyKick: { key: "bodyKick", label: "Body Kick", startup: 0.21, active: 0.14, recovery: 0.26, dmgMult: 1.34, stunMult: 1.15, staminaCost: 13, reachBonus: 0.38, zone: "body", isKick: true, mmaOnly: true, provenance: "v1" },
+  headKick: { key: "headKick", label: "Head Kick", startup: 0.26, active: 0.14, recovery: 0.31, dmgMult: 1.72, stunMult: 1.95, staminaCost: 17, reachBonus: 0.36, zone: "head", isKick: true, mmaOnly: true, provenance: "v1" },
+  knee: { key: "knee", label: "Knee", startup: 0.2, active: 0.11, recovery: 0.26, dmgMult: 1.25, stunMult: 1.3, staminaCost: 13, reachBonus: 0.05, zone: "body", isKick: true, mmaOnly: true, provenance: "v1" },
+  footStomp: { key: "footStomp", label: "Foot Stomp", startup: 0.17, active: 0.09, recovery: 0.24, dmgMult: 0.8, stunMult: 0.5, staminaCost: 8, reachBonus: -0.02, zone: "legs", isKick: true, mmaOnly: true, provenance: "v1" }
 };
 var ZONE_DMG = { head: 1, body: 0.85, legs: 0.65 };
 var ZONE_STUN = { head: 1, body: 0.7, legs: 0.35 };
