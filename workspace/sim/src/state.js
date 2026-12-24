@@ -167,7 +167,7 @@ function clearGrappleState(state) {
   state.ground = null;
   state.phase = "standing";
 }
-var ROUND_HEALTH_RECOVERY = 0.15;
+var ROUND_HEALTH_RECOVERY = 0.05;
 function applyRoundRecovery(f, state) {
   if (state.phase === "over" || f.health <= 0) return;
   f.health = Math.min(100, f.health + 100 * ROUND_HEALTH_RECOVERY);
