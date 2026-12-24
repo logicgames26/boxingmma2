@@ -8,6 +8,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as SRC from '../workspace/sim/index.js';
 import * as BUNDLE from '../vendor/sim/sim.js';
 
@@ -47,23 +49,31 @@ function fighter(record, side) {
   return { name: record.id, ratings, style: record.style, behavior: undefined, quirks: record.quirks, side };
 }
 
-test('boxing first-round parity with the bundle excludes intentional opening-tempo changes', () => {
-  // MMA uses the restored V1 kick table; boxing is still the right bundle comparator.
-  // IN-13c halves opening-minute aggression, so full events/stats now intentionally diverge
-  // even on the previously unaffected seeds (1 and 99999). Preserve the common surface:
-  // same round structure and judge count, with real punches on both sides of the comparison.
+test('boxing first-round events and punch stats match the bundle with opening tempo isolated', () => {
+  // MMA intentionally uses the restored V1 kicks. Run boxing in a fresh process so the
+  // test-only loader can neutralize the IN-13c opening tempo before source modules import.
+  const child = spawnSync(process.execPath, [fileURLToPath(new URL('./fixtures/boxing_bundle_parity.mjs', import.meta.url))],
+    { encoding: 'utf8' });
+  assert.equal(child.status, 0, `tempo-neutral parity runner failed: ${child.stderr}`);
+  const { hookApplications, comparisons } = JSON.parse(child.stdout);
+  assert.equal(hookApplications, 1, 'the tempo-only loader did not modify exactly one source module');
+  assert.deepEqual(comparisons.map(({ seed }) => seed), [1, 99999]);
+  for (const { seed, source, bundle } of comparisons) {
+    assert.ok(source.events.some((e) => e.type === 'strike'), `boxing seed ${seed} has no first-round strikes`);
+    assert.deepEqual(source.events, bundle.events, `round-one events diverged: boxing seed ${seed}`);
+    assert.deepEqual(source.red, bundle.red, `round-one red punch stats diverged: boxing seed ${seed}`);
+    assert.deepEqual(source.blue, bundle.blue, `round-one blue punch stats diverged: boxing seed ${seed}`);
+    assert.equal(source.judgeCount, bundle.judgeCount, `round-one judge count diverged: boxing seed ${seed}`);
+  }
+});
+
+test('real opening boxing tempo still diverges from the bundle', () => {
   for (const seed of [1, 99999]) {
     const run = (M) => M.simulateFight(fighter(red, 'red'), fighter(blue, 'blue'), SRC.DEFAULT_RULES_BOXING, seed);
     const source = run(SRC);
     const bundle = run(BUNDLE);
-    assert.equal(source.roundSummaries[0].cards.length, bundle.roundSummaries[0].cards.length,
-      `round-one judge count diverged: boxing seed ${seed}`);
-    for (const result of [source, bundle]) {
-      assert.ok(result.events.some((e) => e.round === 1 && e.type === 'strike'),
-        `boxing seed ${seed} never exercised the first-round strike path`);
-    }
     assert.notDeepEqual(source.events.filter((e) => e.round === 1), bundle.events.filter((e) => e.round === 1),
-      `boxing seed ${seed} did not exercise the intended IN-13c opening-tempo divergence`);
+      `boxing seed ${seed} did not exercise IN-13c opening tempo`);
   }
 });
 
