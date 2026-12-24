@@ -119,6 +119,7 @@ function show() {
 
 export const careerUI = {
   init(hookFns) {
+    if (!$('career')) return; // Career markup is optional; exhibition must still boot.
     hooks = hookFns;
     $('career-btn').onclick = () => { state = SIM.createCareer(((Date.now() ^ (Math.random() * 1e9)) >>> 0) || 1); save(); show(); };
     $('career-continue-btn').onclick = () => { state = load(); if (state) show(); };
@@ -186,6 +187,6 @@ export const careerUI = {
   },
 
   refreshMenuButtons() {
-    $('career-continue-btn').classList.toggle('hidden', !load());
+    if ($('career')) $('career-continue-btn').classList.toggle('hidden', !load());
   },
 };

@@ -230,7 +230,9 @@ export class FightSim {
     this.round = session.state.round;
     const secLeft = (session.state.tickRoundEnd - session.state.tick) / 60;
     this.roundTimeLeft = Math.max(0, secLeft);
-    if (session.state.phase === 'over' || session.done) this.state = 'over';
+    // A finish sets phase first; the session scores and assembles on its next tick.
+    // Keep the presenter stepping until result() is actually available.
+    if (session.done) this.state = 'over';
     this._refreshViews(dt);
   }
 

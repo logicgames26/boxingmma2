@@ -984,8 +984,8 @@ function finishScreen() {
   if (careerPlan && sim.simResult) {
     careerUI.onFightEnd(sim.simResult);
   } else {
-    $('career-line').classList.add('hidden');
-    $('career-after-btn').classList.add('hidden');
+    $('career-line')?.classList.add('hidden');
+    $('career-after-btn')?.classList.add('hidden');
     $('rematch-btn').classList.remove('hidden');
   }
   resultEl.classList.remove('hidden');

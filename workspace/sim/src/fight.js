@@ -64,10 +64,10 @@ function createFightSession(red, blue, rules, seed, opts = {}) {
       const downFighter = state.fighters.red.down !== null ? state.fighters.red : state.fighters.blue;
       attemptGetUp(state, downFighter, resolveRng, "saved by the bell?");
     }
-    if (state.phase !== "over") {
-      cards.push(scoreRound(state, judgeBias, judgesRng));
-      pushEvent(state, { type: "roundEnd", actor: "red", note: `round ${round} scored` });
-    }
+    // A failed bell get-up can finish the fight; do not advance or prepare a new round.
+    if (state.phase === "over") return;
+    cards.push(scoreRound(state, judgeBias, judgesRng));
+    pushEvent(state, { type: "roundEnd", actor: "red", note: `round ${round} scored` });
     roundPrepared = false;
     round++;
   }

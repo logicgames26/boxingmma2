@@ -52,6 +52,8 @@ function fighter(record, side) {
 test('boxing first-round events and punch stats match the bundle with opening tempo isolated', () => {
   // MMA intentionally uses the restored V1 kicks. Run boxing in a fresh process so the
   // test-only loader can neutralize the IN-13c opening tempo before source modules import.
+  // These seeds do not KO at the bell: the recovered engine now intentionally terminates
+  // that case in its current round, unlike the historical bundle (see bell_ko.test.mjs).
   const child = spawnSync(process.execPath, [fileURLToPath(new URL('./fixtures/boxing_bundle_parity.mjs', import.meta.url))],
     { encoding: 'utf8' });
   assert.equal(child.status, 0, `tempo-neutral parity runner failed: ${child.stderr}`);
