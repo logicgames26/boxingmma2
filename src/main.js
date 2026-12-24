@@ -8,7 +8,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/SkeletonUtils.js';
-import { FightSim, BASE_MOVE_STATS, RULES, GROUND, maxStamina } from './sim.js';
+// M6 cutover: fight authority is the new Fight Engine v2 (session-driven),
+// wrapped in the old presenter contract by sim2.js. The old v2 sim remains
+// importable at ./sim.js for vocabulary re-exports and A/B comparison.
+import { FightSim, BASE_MOVE_STATS, RULES, GROUND, maxStamina } from './sim2.js';
+// M9 career: dashboard + persistence, engine policy stays in the sim barrel.
+import { careerUI } from './career_ui.js';
 
 /* ------------------------------------------------------------------ */
 /* Roster — 8 rigged fighters                                          */
@@ -121,6 +126,14 @@ const canvas = $('game-canvas');
 const menuEl = $('menu'), loadingEl = $('loading'), hudEl = $('hud'), resultEl = $('result');
 const loadFill = $('load-fill'), loadPct = $('load-pct'), loadLabel = $('load-label');
 const koText = $('ko-text'), winnerText = $('winner-text'), cardsEl = $('scorecards');
+// M17: down-phase rise meter — the count is the referee's sticky announce;
+// this is the player's own fill (riseProgress, one press = 0.2) and it had
+// no HUD at all: you mashed blind until 'UP AT n' fired.
+const riseMeterEl = document.createElement('div');
+riseMeterEl.id = 'rise-meter';
+riseMeterEl.innerHTML = '<div class="rise-track"><div id="rise-fill"></div></div><div id="rise-label"></div>';
+document.body.appendChild(riseMeterEl);
+const riseFillEl = $('rise-fill'), riseLabelEl = $('rise-label');
 const toast = $('combo-toast'), vignette = $('vignette'), hintEl = $('controls-hint');
 const announceEl = $('announce');
 const stFillL = $('st-fill-l'), stFillR = $('st-fill-r');
@@ -358,6 +371,7 @@ class Actor {
     this.fallT = 0;          // 0 upright → 1 flat on the canvas
     this.ySurface = 0;
     this.lastCastX = 1e9; this.lastCastZ = 1e9;
+    this._t = 0;             // presentation clock (wiggle/sway)
   }
 
   playMove(id, speedScale) {
@@ -370,6 +384,7 @@ class Actor {
   }
 
   update(dt, s, arenaRoot) {
+    this._t += dt;
     // surface height (raycast cached until the fighter moves meaningfully)
     if (Math.abs(s.x - this.lastCastX) > 0.35 || Math.abs(s.z - this.lastCastZ) > 0.35) {
       this.ySurface = surfaceHeightAt(arenaRoot, s.x, s.z);
@@ -385,10 +400,23 @@ class Actor {
     else this.fallT = Math.max(0, this.fallT - dt / 0.4);
 
     if (s.stance === 'groundTop') {
-      this.root.rotation.x += ((s.groundLean === 2 ? -0.5 : -0.25) - this.root.rotation.x) * Math.min(1, dt * 8);
+      // M12: kneel over the fallen body — deeper up the torso in mount,
+      // root dropped so the pitched body reads as over, not tipped.
+      const target = s.groundLean === 3 ? -1.02 : s.groundLean === 2 ? -1.14 : -0.96;
+      this.root.rotation.x += (target - this.root.rotation.x) * Math.min(1, dt * 8);
+      this.root.rotation.z += (0 - this.root.rotation.z) * Math.min(1, dt * 8);
+      this.root.position.y -= 0.22;
+    } else if (s.stance === 'groundBottom') {
+      // supine under control: keep the fall pitch AND add a struggle wiggle,
+      // stronger while acting (M13: prone face-down when the back is taken)
+      const fallTarget = s.groundLean === 3 ? 1.45 : -1.48;
+      this.root.rotation.x += (fallTarget * this.fallT - this.root.rotation.x) * Math.min(1, dt * 12);
+      const amp = s.move ? 0.1 : 0.03;
+      this.root.rotation.z += (Math.sin(this._t * (s.move ? 9 : 5)) * amp - this.root.rotation.z) * Math.min(1, dt * 6);
     } else if (s.stance === 'clinch') {
-      // locked up: lean into the tie-up
+      // locked up: lean into the tie-up, sway with the struggle
       this.root.rotation.x += (-0.18 - this.root.rotation.x) * Math.min(1, dt * 8);
+      this.root.rotation.z += (Math.sin(this._t * 2.3) * 0.035 - this.root.rotation.z) * Math.min(1, dt * 6);
     } else if (s.blocking) {
       this.root.rotation.x += (-0.09 - this.root.rotation.x) * Math.min(1, dt * 10);
     } else {
@@ -470,10 +498,6 @@ function keyToMove(code) {
 function playerInput() {
   const f = sim.A;
   const inp = { fwd: 0, side: 0, run: false, blockHeld: false, move: null, groundAction: null, mash: false };
-  if (f.stance === 'down' || f.stance === 'groundBottom') {
-    inp.mash = mashLatch; mashLatch = false;
-    return inp;
-  }
   if (f.stance === 'clinch') {
     // lock-up: short punches, knees, elbows, trips — movement presses push off
     mashLatch = false;
@@ -485,13 +509,22 @@ function playerInput() {
     else if (keys.KeyG) inp.move = 'throw';
     return inp;
   }
-  if (f.stance === 'groundTop') {
+  // M18: DOWN — the engine owns the count; the player's presses feed
+  // session.bumpGetUp() (window pulls earlier, bounded — see resolve.ts).
+  // Queued attacks are still cleared engine-side during the count.
+  if (f.stance === 'down') {
+    // M18: DOWN — each keydown of an attack/movement key latches ONE press
+    // (keydown handler); the shim forwards it to the engine's bumpGetUp,
+    // pulling the get-up window earlier (bounded). The prompt is honest now.
+    const mash = mashLatch;
     mashLatch = false;
-    if (keys.Space || keys.KeyJ) inp.groundAction = 'gnp';
-    else if (keys.KeyK) inp.groundAction = 'pass';
-    else if (keys.KeyS) inp.groundAction = 'submit';
-    return inp;
+    return { fwd: 0, side: 0, run: false, blockHeld: false, move: null, groundAction: null, mash };
   }
+  // M12: ground stances (groundTop/groundBottom) fall through to the
+  // generic path — the engine's M10/M11 player mapping consumes the same
+  // intents and queued strikes (top: J punch, W posture; bottom: J guard
+  // strike, W sweep, S get-up, A/D guard sub). The old groundAction/mash
+  // vocab was dead: this bridge only forwards move/intents.
   mashLatch = false;
   inp.fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   inp.side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -579,6 +612,10 @@ buildMenu();
 $('fight-btn').onclick = () => { initAudio(); if (playerSel) startFight(); };
 $('rematch-btn').onclick = () => resetMatch();
 $('menu-btn').onclick = () => backToMenu();
+careerUI.init({
+  startFight: (plan) => { initAudio(); startFight(plan); },
+  showMenu: () => backToMenu(),
+});
 
 /* ---------------- fight setup ---------------- */
 function setProgress(p) {
@@ -586,13 +623,28 @@ function setProgress(p) {
   loadPct.textContent = `${Math.round(p * 100)}%`;
 }
 
-async function startFight() {
+let careerPlan = null; // M9: active career fight plan (null = exhibition)
+let baseHint = ''; // M10: static controls hint; the phase chip appends to it
+let lastPhaseLabel = '';
+
+async function startFight(career = null) {
+  careerPlan = career;
   state = 'loading';
+  $('career')?.classList.add('hidden');
   menuEl.classList.add('hidden');
   resultEl.classList.add('hidden');
   hudEl.classList.add('hidden');
 
-  const cpuDef = FIGHTERS[Math.floor(Math.random() * FIGHTERS.length)];
+  // M9: a career plan pins the opponent, seed, rounds and rating mods;
+  // exhibition keeps the random draw.
+  const cpuDef = career
+    ? FIGHTERS.find(f => f.id === career.opponentId)
+    : FIGHTERS[Math.floor(Math.random() * FIGHTERS.length)];
+  // M9: career flow skips the roster select — the prospect wears the
+  // Lightning rig (the game's "YOU" model) under the career name.
+  const playerDef = career
+    ? FIGHTERS.find(f => f.id === 'blue_lightning')
+    : playerSel;
   arenaDef = ARENAS.find(a => a.id === arenaSel);
 
   loadingEl.classList.remove('hidden');
@@ -635,10 +687,10 @@ async function startFight() {
   scene.add(arenaRoot);
   scene.add(points);
 
-  const playerEntry = fighterEntries[FIGHTERS.findIndex(f => f.id === playerSel.id)];
+  const playerEntry = fighterEntries[FIGHTERS.findIndex(f => f.id === playerDef.id)];
   const cpuEntry = fighterEntries[FIGHTERS.findIndex(f => f.id === cpuDef.id)];
 
-  const pMoves = buildMoves(playerSel, poolClips);
+  const pMoves = buildMoves(playerDef, poolClips);
   const cMoves = buildMoves(cpuDef, poolClips);
   const loco = (entry) => ({
     walk: entry.animations.find(c => /walk/i.test(c.name)) || entry.animations[0],
@@ -647,25 +699,28 @@ async function startFight() {
 
   // the simulation engine
   sim = new FightSim({
-    seed: (Date.now() % 100000) | 0,
+    seed: career ? career.seed : (Date.now() % 100000) | 0,
     fighters: [
-      { def: playerSel, moves: pMoves, isPlayer: true },
+      { def: playerDef, moves: pMoves, isPlayer: true },
       { def: cpuDef, moves: cMoves, isPlayer: false },
     ],
     arenaRadius: arenaDef.radius,
-    difficulty,
+    difficulty: career ? 'normal' : difficulty,
+    rounds: career ? career.rounds : undefined,
+    statsOverride: career ? career.statsOverride : undefined,
+    fighterMods: career ? career.fighterMods : undefined,
   });
 
   const pRoot = normalizeFighter(SkeletonUtils.clone(playerEntry.scene));
   const cRoot = normalizeFighter(SkeletonUtils.clone(cpuEntry.scene));
-  P = new Actor(playerSel, pRoot, pMoves, loco(playerEntry));
+  P = new Actor(playerDef, pRoot, pMoves, loco(playerEntry));
   C = new Actor(cpuDef, cRoot, cMoves, loco(cpuEntry));
   scene.add(pRoot, cRoot);
   arenaRoot.updateMatrixWorld(true);
 
-  $('hp-name-l').textContent = `${playerSel.name} (YOU)`;
+  $('hp-name-l').textContent = `${career ? career.playerName : playerDef.name} (YOU)`;
   $('hp-name-r').textContent = `${cpuDef.name} (CPU)`;
-  hintEl.textContent = playerSel.style === 'MMA'
+  baseHint = playerDef.style === 'MMA'
     ? 'WASD move \u00b7 B block \u00b7 J jab \u00b7 K cross \u00b7 U hook \u00b7 I uppercut \u00b7 L/H body \u00b7 O kick \u00b7 P flying kick \u00b7 E elbow \u00b7 N knee \u00b7 V low kick \u00b7 G throw \u00b7 Clinch: J punch \u00b7 N knee \u00b7 G trip \u00b7 WASD break \u00b7 C camera'
     : 'WASD move \u00b7 B block \u00b7 J jab \u00b7 K cross \u00b7 U hook \u00b7 I uppercut \u00b7 L/H body shots \u00b7 C camera';
 
@@ -704,6 +759,17 @@ function buildLights() {
 
 /* ---------------- HUD ---------------- */
 function updateHUD() {
+  // M10: phase chip — controls change in the clinch and on the floor.
+  const label = sim && sim.phaseLabel ? sim.phaseLabel : '';
+  if (label !== lastPhaseLabel) {
+    lastPhaseLabel = label;
+    const chip = label === 'CLINCH'
+      ? ' \u00b7 CLINCH: J knee \u00b7 W trip \u00b7 S break'
+      : label.startsWith('GROUND')
+        ? ' \u00b7 ' + label + ': J punch \u00b7 W posture/sweep \u00b7 S get up \u00b7 A/D guard sub'
+        : '';
+    hintEl.textContent = baseHint + chip;
+  }
   if (!sim) return;
   const [A, B] = sim.fighters;
   $('hp-fill-l').style.width = `${clampPct(A.hp / A.maxHp * 100)}%`;
@@ -714,6 +780,25 @@ function updateHUD() {
   stFillR.classList.toggle('low', B.stamina < 25);
   $('timer').textContent = Math.max(0, Math.ceil(sim.roundTimeLeft));
   roundEl.textContent = `R${sim.round}/${sim.rounds}`;
+
+  // M17: down-phase meter — honest presentation of the engine's own down
+  // state: the REFEREE COUNT (elapsed seconds on the canvas, which the old
+  // shim faked with `roundClock mod 10`) and the engine's get-up window
+  // progress (sinceTick -> getUpReadyTick; attempts can still fail). The
+  // fighter's rise is engine-driven — the meter observes, it does not ask
+  // the player to mash (no such mechanic exists engine-side).
+  const me = A.isPlayer ? A : B;
+  const di = sim.downInfo;
+  if (me.stance === 'down' && di) {
+    riseMeterEl.classList.add('show');
+    riseFillEl.style.width = `${clampPct(di.progress * 100)}%`;
+    riseMeterEl.classList.toggle('locked', di.kind === 'flash');
+    riseLabelEl.textContent = di.kind === 'flash'
+      ? `FLASH — COUNT ${di.count}`
+      : `COUNT ${di.count} — WORKING TO RISE · SPACE HELPS`;
+  } else {
+    riseMeterEl.classList.remove('show');
+  }
 }
 function clampPct(v) { return Math.max(0, Math.min(100, v)); }
 
@@ -858,7 +943,7 @@ function finishScreen() {
   const oc = sim.outcome;
   if (!oc) { koText.textContent = ''; winnerText.textContent = ''; return; }
   const [A, B] = sim.fighters;
-  const nameOf = (side) => side === 0 ? A.def.name : B.def.name;
+  const nameOf = (side) => side === 0 ? (careerPlan ? careerPlan.playerName : A.def.name) : B.def.name;
   switch (oc.type) {
     case 'KO':
       koText.textContent = 'K.O.';
@@ -866,7 +951,8 @@ function finishScreen() {
       break;
     case 'TKO':
       koText.textContent = 'T.K.O.';
-      winnerText.textContent = `${nameOf(oc.winner).toUpperCase()} WINS \u2014 THREE-KNOCKDOWN RULE`;
+      // M10: the note says WHY (three-knockdown rule vs ground stoppage).
+      winnerText.textContent = `${nameOf(oc.winner).toUpperCase()} WINS \u2014 ${oc.note ? oc.note.toUpperCase() : 'THREE-KNOCKDOWN RULE'}`;
       break;
     case 'SUBMISSION':
       koText.textContent = 'TAP OUT!';
@@ -876,9 +962,12 @@ function finishScreen() {
       break;
     case 'DECISION': {
       koText.textContent = 'DECISION';
+      // M6 fix: this counted judges won by card side A regardless of who
+      // won — blue-side decisions printed "0 OF 3 JUDGES". Count the
+      // winner's judges; renderCards stays player-opponent oriented.
       const aCards = oc.cards.filter(jc => {
         const [a, b] = jc.reduce((acc, [x, y]) => [acc[0] + x, acc[1] + y], [0, 0]);
-        return a > b;
+        return oc.winner === 0 ? a > b : b > a;
       }).length;
       winnerText.textContent = `${nameOf(oc.winner).toUpperCase()} WINS BY DECISION \u2014 ${aCards} OF ${oc.cards.length} JUDGES`;
       renderCards(oc.cards);
@@ -889,6 +978,15 @@ function finishScreen() {
       winnerText.textContent = 'MAJORITY DRAW \u2014 SEE THE SCORECARDS';
       renderCards(oc.cards);
       break;
+  }
+  // M9: career recording — the raw SimResult flows into the career layer,
+  // which writes the aftermath line and swaps REMATCH for the dashboard.
+  if (careerPlan && sim.simResult) {
+    careerUI.onFightEnd(sim.simResult);
+  } else {
+    $('career-line')?.classList.add('hidden');
+    $('career-after-btn')?.classList.add('hidden');
+    $('rematch-btn').classList.remove('hidden');
   }
   resultEl.classList.remove('hidden');
 }
@@ -936,6 +1034,10 @@ function resetMatch() {
 
 function backToMenu() {
   state = 'menu';
+  careerPlan = null;
+  careerUI.exit();
+  $('career')?.classList.add('hidden');
+  careerUI.refreshMenuButtons();
   resultEl.classList.add('hidden');
   hudEl.classList.add('hidden');
   hideToast();
@@ -1006,6 +1108,19 @@ function step(dt) {
     if (sim.state === 'over' && state === 'fight') finishScreen();
     P.update(dt, sim.A, arenaRoot);
     C.update(dt, sim.B, arenaRoot);
+    // M17: back-mount contact — the sim keeps the takedown-entry separation
+    // (often ~0.75 m); pull the rider onto the hips so the hooks read.
+    if (sim.ground && sim.ground.pos === 2) {
+      const rider = sim.ground.top.isPlayer ? P : C;
+      const bed = sim.ground.bottom.isPlayer ? P : C;
+      const dx = rider.root.position.x - bed.root.position.x;
+      const dz = rider.root.position.z - bed.root.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.3) {
+        rider.root.position.x = bed.root.position.x + (dx / d) * 0.3;
+        rider.root.position.z = bed.root.position.z + (dz / d) * 0.3;
+      }
+    }
     updateHUD();
     updateCamera(dt);
   } else if (state === 'over' && sim) {

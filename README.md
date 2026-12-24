@@ -57,6 +57,7 @@ the scorecard screen.
 ## Play
 
 ```bash
+bash scripts/setup-vendor.sh  # once after cloning: installs the ignored Three.js runtime
 node server.js          # serves on http://0.0.0.0:3000
 ```
 
