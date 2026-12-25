@@ -23,6 +23,10 @@ function deriveInjuries(state, method) {
   }
   return out;
 }
+var JUDGE_BIAS = 0.04;
+var JUDGE_ROUND_NOISE = 0.05;
+var JUDGE_EVEN_BAND = 0.02;
+// Legacy bundle export; rules.judgeNoise remains accepted but no longer scales scoring.
 var JUDGE_ROUND_NOISE_SHARE = 0.25;
 var AI_GETUP_EFFORT_EVERY = 30;
 function createFightSession(red, blue, rules, seed, opts = {}) {
@@ -34,7 +38,8 @@ function createFightSession(red, blue, rules, seed, opts = {}) {
   const state = createState(red, blue, rules);
   const playerSide = opts.playerSide ?? null;
   const player = playerSide ? { side: playerSide, queued: null, moveIntent: null, guardUp: false } : null;
-  const judgeBias = [0, 1, 2].map(() => (judgesRng.float() - 0.5) * 2 * rules.judgeNoise);
+  // Three bias draws per fight, in the same judge RNG order as the bundle.
+  const judgeBias = [0, 1, 2].map(() => (judgesRng.float() - 0.5) * 2 * JUDGE_BIAS);
   const cards = [];
   let round = 1;
   let roundPrepared = false;
@@ -45,7 +50,7 @@ function createFightSession(red, blue, rules, seed, opts = {}) {
     if (player) player.queued = null;
     for (const side of ["red", "blue"]) {
       const f = state.fighters[side];
-      if (round > 1) applyRoundRecovery(f);
+      if (round > 1) applyRoundRecovery(f, state);
       f.derived = deriveFighter(f.ratings, clamp01(f.stamina / f.staminaPool));
       f.nextDecisionTick = state.tick + 1 + Math.round(f.derived.reactionFrames * 0.5);
       f.roundStats.push(newRoundStats());
@@ -59,10 +64,10 @@ function createFightSession(red, blue, rules, seed, opts = {}) {
       const downFighter = state.fighters.red.down !== null ? state.fighters.red : state.fighters.blue;
       attemptGetUp(state, downFighter, resolveRng, "saved by the bell?");
     }
-    if (state.phase !== "over") {
-      cards.push(scoreRound(state, judgeBias, judgesRng));
-      pushEvent(state, { type: "roundEnd", actor: "red", note: `round ${round} scored` });
-    }
+    // A failed bell get-up can finish the fight; do not advance or prepare a new round.
+    if (state.phase === "over") return;
+    cards.push(scoreRound(state, judgeBias, judgesRng));
+    pushEvent(state, { type: "roundEnd", actor: "red", note: `round ${round} scored` });
     roundPrepared = false;
     round++;
   }
@@ -308,16 +313,16 @@ function moveFighter(state, f) {
 function scoreRound(state, judgeBias, judgesRng) {
   const red = statsOf(state, state.fighters.red);
   const blue = statsOf(state, state.fighters.blue);
+  const totalLanded = red.landed + blue.landed;
+  const margin = totalLanded ? (red.landed - blue.landed) / totalLanded : 0;
   const out = [];
   for (let j = 0; j < 3; j++) {
-    const roundNoise = (judgesRng.float() - 0.5) * 2 * state.rules.judgeNoise * JUDGE_ROUND_NOISE_SHARE;
-    const skew = judgeBias[j] + roundNoise;
-    const rScore = red.damage * (1 + skew);
-    const bScore = blue.damage * (1 - skew);
+    const roundNoise = (judgesRng.float() - 0.5) * 2 * JUDGE_ROUND_NOISE;
+    const seen = margin + judgeBias[j] + roundNoise;
     let redPts = 10;
     let bluePts = 10;
-    if (rScore > bScore) bluePts = 9;
-    else if (bScore > rScore) redPts = 9;
+    if (seen > JUDGE_EVEN_BAND) bluePts = 9;
+    else if (seen < -JUDGE_EVEN_BAND) redPts = 9;
     bluePts -= red.knockdowns;
     redPts -= blue.knockdowns;
     out.push({ red: Math.max(7, redPts), blue: Math.max(7, bluePts) });
@@ -328,6 +333,9 @@ function scoreRound(state, judgeBias, judgesRng) {
 // public surface (recovered from the bundle)
 export {
   deriveInjuries,
+  JUDGE_BIAS,
+  JUDGE_ROUND_NOISE,
+  JUDGE_EVEN_BAND,
   JUDGE_ROUND_NOISE_SHARE,
   AI_GETUP_EFFORT_EVERY,
   createFightSession,

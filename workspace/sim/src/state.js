@@ -167,7 +167,10 @@ function clearGrappleState(state) {
   state.ground = null;
   state.phase = "standing";
 }
-function applyRoundRecovery(f) {
+var ROUND_HEALTH_RECOVERY = 0.05;
+function applyRoundRecovery(f, state) {
+  if (state.phase === "over" || f.health <= 0) return;
+  f.health = Math.min(100, f.health + 100 * ROUND_HEALTH_RECOVERY);
   f.stamina = Math.min(f.staminaPool, f.stamina + f.staminaPool * 0.35);
   f.stunMeter = f.stunMeter * 0.4;
   f.bodyDamage = Math.max(0, f.bodyDamage - 8);
@@ -204,5 +207,6 @@ export {
   tickRecovery,
   STUN_DECAY_PER_SEC,
   clearGrappleState,
+  ROUND_HEALTH_RECOVERY,
   applyRoundRecovery,
 };

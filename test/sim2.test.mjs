@@ -105,6 +105,20 @@ test('a full fight assembles the old outcome shape with old-shaped cards', () =>
   }
 });
 
+for (const [seed, method] of [[2, 'TKO'], [4, 'TKO'], [5, 'SUBMISSION']]) {
+  for (const hz of [60, 30, 15]) {
+    test(`stoppage seed ${seed} at ${hz} Hz publishes its ${method} outcome`, () => {
+      const s = new FightSim({ seed, roundTime: 300, fighters: ['wrestler', 'bjj'].map(id => ({ def: { id } })) });
+      for (let frame = 0; frame < hz * 300 * 4 && s.state !== 'over'; frame++) s.update(1 / hz, null, null);
+      assert.equal(s.state, 'over', 'fight did not end within four rounds');
+      assert.equal(s._session.state.finish?.method, method === 'SUBMISSION' ? 'SUB' : method);
+      assert.equal(s.outcome?.type, method);
+      assert.equal(s.outcome?.winner, s._session.state.finish.winner === 'red' ? 0 : 1);
+      assert.equal(s._session.done, true);
+    });
+  }
+}
+
 test('world mapping keeps fighters inside the old arena radius', () => {
   const s = makeSim();
   for (let i = 0; i < 60 * 20; i++) s.update(1 / 60, { fwd: 1 }, null);

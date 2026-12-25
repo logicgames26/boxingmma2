@@ -24,6 +24,18 @@ Plain JavaScript + Three.js (vendored in `vendor/three`), no build step.
 - Assets: `ASSETS.md` and `assets/manifest.json` (Drive ids). Game files are in `public/assets/{fighters,arenas}` (gitignored; re-download with the setup script).
 - `server.js` was fixed on 2026-12-10 for folders with spaces and for Windows paths (it used to return 404 for everything). The original is `server.js.orig`.
 
+## Git rules (all AI agents: follow these)
+
+- **Never commit to `main`. Every change lands as a pull request from a branch.**
+  Branch names: `wo/<work-order>-<slug>` for studio work, `fix/`, `feat/`, `docs/` otherwise.
+- **A PR is reviewed by someone who is not its author.** The builder never signs off its own work.
+- **Merges are human.** Until the reviewer seat has logged ten clean verdicts, do not merge your
+  own PR, and do not merge anyone else's. Open it, say what you tested, stop.
+- Branch protection cannot refuse a direct push here — see `docs/GITHUB.md` for why, tested. A
+  workflow flags direct pushes after the fact; it does not prevent them. The rule holds because
+  nobody treats it as optional.
+- Delete the branch when the PR merges (the repo does it automatically).
+
 ## 3D asset rules (all AI agents: follow these)
 
 **Where files live**
