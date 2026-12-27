@@ -1,0 +1,52 @@
+name: main accepts only merged PRs
+
+# Branch protection on this repo cannot refuse a direct push (see docs/GITHUB.md),
+# so this is the rule instead: anything reaching main that is not the merge commit
+# of a merged pull request fails, and the failure is visible on the commit.
+#
+# What is enforced: the pushed commit must be the merge_commit_sha of a PR that is
+# merged. An open PR, or a branch pushed straight to main, fails. Review is NOT
+# checked here (required_approving_review_count is 0); that is a team convention.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-only:
+    name: main must come from a merged pull request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the push was a PR merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          # The commit->PR association can be empty for a few seconds after a real merge.
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /tmp/prs.json -w '%{http_code}' \
+              -H "Authorization: token $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/commits/$SHA/pulls" || true)
+            if [ "$code" = "200" ] && node scripts/check-main-pr.mjs < /tmp/prs.json; then
+              echo "$SHA is the merge commit of a merged pull request. OK."
+              exit 0
+            fi
+            [ "$attempt" -lt 3 ] && sleep 10
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::Could not check whether $SHA came from a pull request (HTTP $code)."
+          else
+            echo "::error::$SHA is not the merge commit of a merged pull request. main only accepts PR merges; move this work to a branch and open a PR."
+          fi
+          exit 1
